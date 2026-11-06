@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+
+@theme {
+	--color-paper: #f3f2ee;
+	--color-ink: #17191b;
+	--color-muted: #6b7075;
+	--color-accent: #17679f;
+	--color-sky: #7ab6e3;
+	--color-mars: #c4532f;
+	--color-void: #0a0a0b;
+	--color-edge: #e3e1da;
+	--color-postit: #fff3b8;
+
+	--font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+	--font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+	--font-hand: 'Caveat', 'Comic Sans MS', cursive;
+}
+
+html {
+	background: var(--color-void);
+	color: var(--color-ink);
+	-webkit-font-smoothing: antialiased;
+	scroll-behavior: smooth;
+}
+
+body {
+	font-family: var(--font-sans);
+}
+
+/* La voz de la máquina: etiquetas, fechas, stack. Un solo tamaño en todo el sitio. */
+.meta {
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+/* Papel con la grilla tenue del moodboard. */
+.paper {
+	background-color: var(--color-paper);
+	background-image:
+		linear-gradient(to right, #e3e1da 1px, transparent 1px),
+		linear-gradient(to bottom, #e3e1da 1px, transparent 1px);
+	background-size: 120px 120px;
+	background-position: -1px -1px;
+}
+
+.card {
+	background: white;
+	box-shadow:
+		0 1px 2px rgb(0 0 0 / 0.06),
+		0 10px 30px rgb(0 0 0 / 0.08);
+}
+
+.tape {
+	position: absolute;
+	height: 28px;
+	background: rgb(232 225 207 / 0.85);
+}
+
+::selection {
+	background: color-mix(in oklab, var(--color-accent) 25%, transparent);
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 3px;
+	border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+	}
+}
