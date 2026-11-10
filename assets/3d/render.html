@@ -1,0 +1,26 @@
+<!doctype html><html><head><style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+window.R={state:'loading'};
+const W=1400,H=1100;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setSize(W,H); renderer.setPixelRatio(1); renderer.setClearColor(0x000000,0);
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05; renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer); scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture; scene.environmentIntensity=0.55;
+const key=new THREE.DirectionalLight(0xfff4e6,2.6); key.position.set(3,4,5); scene.add(key);
+const rim=new THREE.DirectionalLight(0x7ab6e3,3.2); rim.position.set(-5,2,-4); scene.add(rim);
+const fill=new THREE.DirectionalLight(0xc4532f,0.6); fill.position.set(-2,-3,3); scene.add(fill);
+const cam=new THREE.PerspectiveCamera(30,W/H,0.01,100); cam.position.set(0,0,4.2); cam.lookAt(0,0,0);
+const pivot=new THREE.Group(); scene.add(pivot);
+new GLTFLoader().load('apple2.glb',g=>{
+  const m=g.scene; const box=new THREE.Box3().setFromObject(m); const s=box.getSize(new THREE.Vector3()); const c=box.getCenter(new THREE.Vector3());
+  m.position.sub(c); const k=1.7/Math.max(s.x,s.y,s.z); const wrap=new THREE.Group(); wrap.add(m); wrap.scale.setScalar(k); pivot.add(wrap);
+  R.state='ready'; R.size=[s.x,s.y,s.z].map(v=>+v.toFixed(3));
+},undefined,e=>{R.state='error';R.err=String(e)});
+window.shot=(yaw,pitch,roll,z=4.2)=>{const d=Math.PI/180; pivot.rotation.set(pitch*d,yaw*d,roll*d,'YXZ'); cam.position.set(0,0,z); renderer.render(scene,cam); return renderer.domElement.toDataURL('image/png');};
+</script></body></html>

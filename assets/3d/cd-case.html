@@ -1,0 +1,39 @@
+<!doctype html><html><head><style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+const W=1400,H=1100;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true,premultipliedAlpha:false});
+renderer.setSize(W,H); renderer.setPixelRatio(1); renderer.setClearColor(0x000000,0);
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer); scene.environment=pmrem.fromScene(new RoomEnvironment(),0.02).texture; scene.environmentIntensity=1.7;
+const key=new THREE.DirectionalLight(0xfff4e6,2.4); key.position.set(3,4,5); scene.add(key);
+const rim=new THREE.DirectionalLight(0x7ab6e3,3); rim.position.set(-5,2,-4); scene.add(rim);
+const cam=new THREE.PerspectiveCamera(30,W/H,0.01,100); cam.position.set(0,0,4.6);
+const pivot=new THREE.Group(); scene.add(pivot);
+const clear=(op,rough)=>new THREE.MeshPhysicalMaterial({color:0xf4f8fb,transparent:true,opacity:op,roughness:rough,metalness:0,clearcoat:1,clearcoatRoughness:0.03,ior:1.5,specularIntensity:1,side:THREE.DoubleSide,depthWrite:false});
+const edgeMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.75});
+function box(w,h,d,mat,x,y,z,edges=true){ const g=new THREE.BoxGeometry(w,h,d); const m=new THREE.Mesh(g,mat); m.position.set(x,y,z); pivot.add(m); if(edges){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),edgeMat); e.position.copy(m.position); pivot.add(e);} return m; }
+box(1.42,1.25,0.032,clear(0.07,0.03),0,0,0.034);      // lid
+box(1.38,1.23,0.05,clear(0.1,0.1),0.01,0,-0.012);   // tray
+box(0.07,1.25,0.1,clear(0.18,0.08),-0.675,0,0.01);     // spine/hinge
+// disc
+const cnv=document.createElement('canvas'); cnv.width=cnv.height=1024; const cx=cnv.getContext('2d');
+const cg=cx.createConicGradient(0.6,512,512); const st=[[0,'rgba(255,255,255,0.15)'],[0.08,'rgba(255,90,140,0.85)'],[0.14,'rgba(255,225,90,0.85)'],[0.2,'rgba(90,255,190,0.8)'],[0.26,'rgba(90,150,255,0.85)'],[0.34,'rgba(255,255,255,0.12)'],[0.5,'rgba(255,255,255,0.1)'],[0.58,'rgba(255,90,140,0.8)'],[0.64,'rgba(255,225,90,0.8)'],[0.7,'rgba(90,255,190,0.75)'],[0.76,'rgba(90,150,255,0.8)'],[0.84,'rgba(255,255,255,0.12)'],[1,'rgba(255,255,255,0.15)']];
+for(const [p,c] of st) cg.addColorStop(p,c); cx.fillStyle='#c9ccd2'; cx.fillRect(0,0,1024,1024); cx.globalAlpha=1; cx.fillStyle=cg; cx.fillRect(0,0,1024,1024); const dk=cx.createConicGradient(1.9,512,512); dk.addColorStop(0,'rgba(20,20,30,0)'); dk.addColorStop(0.1,'rgba(20,20,30,0.55)'); dk.addColorStop(0.2,'rgba(20,20,30,0)'); dk.addColorStop(0.55,'rgba(20,20,30,0)'); dk.addColorStop(0.65,'rgba(20,20,30,0.5)'); dk.addColorStop(0.75,'rgba(20,20,30,0)'); dk.addColorStop(1,'rgba(20,20,30,0)'); cx.fillStyle=dk; cx.fillRect(0,0,1024,1024);
+const tex=new THREE.CanvasTexture(cnv); tex.colorSpace=THREE.SRGBColorSpace;
+const discMat=new THREE.MeshPhysicalMaterial({map:tex,color:0xffffff,roughness:0.18,metalness:0.85,iridescence:0.8,iridescenceIOR:1.8,iridescenceThicknessRange:[250,800],side:THREE.DoubleSide});
+const dg=new THREE.RingGeometry(0.2,0.58,128); const uv=dg.attributes.uv, pos=dg.attributes.position; for(let i=0;i<uv.count;i++){uv.setXY(i,pos.getX(i)/1.16+0.5,pos.getY(i)/1.16+0.5);} const disc=new THREE.Mesh(dg,discMat); disc.position.set(0.03,0,0.006); pivot.add(disc);
+const hub=new THREE.Mesh(new THREE.RingGeometry(0.075,0.2,96),new THREE.MeshPhysicalMaterial({color:0xeef2f5,transparent:true,opacity:0.35,roughness:0.15,clearcoat:1,side:THREE.DoubleSide,depthWrite:false})); hub.position.set(0.03,0,0.009); const hubRing=new THREE.Mesh(new THREE.RingGeometry(0.19,0.205,96),new THREE.MeshBasicMaterial({color:0x9aa0a8,side:THREE.DoubleSide})); hubRing.position.set(0.03,0,0.01); pivot.add(hubRing); pivot.add(hub);
+const rimRing=new THREE.Mesh(new THREE.RingGeometry(0.565,0.58,128),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false})); rimRing.position.set(0.03,0,0.009); pivot.add(rimRing);
+// red tape wrapping the spine
+const tapeMat=new THREE.MeshStandardMaterial({color:0x7a0006,roughness:0.9,metalness:0}); const tapeSide=tapeMat;
+const tape=box(0.402,0.37,0.004,tapeMat,0.511,0.06,0.0525,false); box(0.402,0.37,0.004,tapeMat,0.511,0.06,-0.0385,false); box(0.004,0.37,0.095,tapeMat,0.713,0.06,0.007,false); tape.renderOrder=2;
+window.R={state:'ready'};
+window.shot=(yaw,pitch,roll,z=4.6)=>{const d=Math.PI/180; pivot.rotation.set(pitch*d,yaw*d,roll*d,'YXZ'); cam.position.set(0,0,z); cam.lookAt(0,0,0); renderer.render(scene,cam); return renderer.domElement.toDataURL('image/png');};
+window.glb=()=>new Promise(r=>{ pivot.rotation.set(0,0,0); new GLTFExporter().parse(pivot,res=>{const b=new Uint8Array(res); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); r(btoa(s));},e=>r('ERR '+e),{binary:true});});
+</script></body></html>
