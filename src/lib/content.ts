@@ -77,9 +77,9 @@ export const icewalk = {
 		['STACK', 'Next.js · CesiumJS · FastAPI · procesos gaussianos']
 	],
 	card: [
-		{ tool: 'TALADRO 1 m', status: 'NO_GO · 6%', tone: 'mars' },
-		{ tool: 'RADAR 3 m', status: 'CONDITIONAL · 52%', tone: 'amber' },
-		{ tool: 'GPR 10 m', status: 'GO · 97%', tone: 'sky' }
+		{ tool: 'TALADRO 1 m', status: 'NO_GO', pct: '6%', tone: 'mars' },
+		{ tool: 'RADAR 3 m', status: 'CONDITIONAL', pct: '52%', tone: 'amber' },
+		{ tool: 'GPR 10 m', status: 'GO', pct: '97%', tone: 'sky' }
 	]
 } as const;
 

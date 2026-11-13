@@ -64,7 +64,8 @@
 						{#each icewalk.card as c (c.tool)}
 							<div class="rounded-lg border border-white/15 bg-white/[0.04] p-3">
 								<p class="font-mono text-[10px] tracking-wider text-white/50">{c.tool}</p>
-								<p class="mt-1 font-mono text-[13px] font-medium {tone[c.tone]}">{c.status}</p>
+								<p class="mt-1 font-mono text-[12px] font-medium {tone[c.tone]}">{c.status}</p>
+								<p class="font-mono text-xl font-medium {tone[c.tone]}">{c.pct}</p>
 							</div>
 						{/each}
 					</div>

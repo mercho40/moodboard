@@ -24,7 +24,7 @@
 			</dl>
 		</div>
 
-		<div class="relative min-h-[520px]">
+		<div class="relative min-h-[640px]">
 			<figure class="card absolute top-4 right-0 w-[min(100%,440px)] rotate-[2.5deg] p-3 pb-4">
 				<span class="tape -top-3 left-1/2 w-24 rotate-3"></span>
 				<img src="/img/cs50x-certificado.webp" alt="Certificado de CS50x de Harvard a nombre de Simon Mersich, 2024" class="w-full" loading="lazy" />

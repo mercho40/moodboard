@@ -14,8 +14,8 @@
 		console.log('%c¿buscás algo? probá escribir dos letras… (pista: Graduation)', 'color:#c4532f');
 		let typed = '';
 		const onKey = (e: KeyboardEvent) => {
-			const el = e.target as HTMLElement;
-			if (el.closest('input, textarea, [contenteditable]') || e.key.length !== 1) return;
+			const el = e.target instanceof Element ? e.target : null;
+			if (el?.closest('input, textarea, [contenteditable]') || e.key.length !== 1) return;
 			typed = (typed + e.key.toLowerCase()).slice(-2);
 			if (typed === 'ye') {
 				typed = '';
