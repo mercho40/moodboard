@@ -73,6 +73,7 @@ export function createRenderer({ canvas }: RendererOptions) {
   let effects: Effects | undefined;
   let targets: Targets | undefined;
   let loop: { stop(): void } | undefined;
+  let paused = false;
   let observer: ResizeObserver | undefined;
   let intersection: IntersectionObserver | undefined;
   let documentVisible =
@@ -118,7 +119,7 @@ export function createRenderer({ canvas }: RendererOptions) {
 
   function reconcileLoop(): void {
     if (!started || !gpu || !api) return;
-    const shouldRun = !disposed && documentVisible && canvasIntersecting;
+    const shouldRun = !disposed && !paused && documentVisible && canvasIntersecting;
     if (shouldRun === Boolean(loop)) return;
     if (shouldRun) {
       lastFrameAt = undefined;
@@ -310,7 +311,12 @@ export function createRenderer({ canvas }: RendererOptions) {
     handleFailure(error);
   });
 
-  return { ready, dispose };
+  const setPaused = (value: boolean) => {
+    if (paused === value) return;
+    paused = value;
+    reconcileLoop();
+  };
+  return { ready, dispose, setPaused };
 }
 
 function clockMs(): number {

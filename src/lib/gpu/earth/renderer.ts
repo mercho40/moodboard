@@ -51,6 +51,7 @@ const TRANSPARENT = [0, 0, 0, 0] as const;
 
 export function createRenderer({ canvas }: RendererOptions) {
   let disposed = false;
+  let paused = false;
   const controls = { sunDegrees: 0, autoRotate: true };
   let sunDegrees = controls.sunDegrees;
   let gpu: Gpu | undefined;
@@ -137,7 +138,7 @@ export function createRenderer({ canvas }: RendererOptions) {
     measure();
     const time = clock(gpu);
     frameLoop(gpu, (currentFrame) => {
-      if (disposed || !canvasSurface || !scene || !targets || !orbit) return;
+      if (paused || disposed || !canvasSurface || !scene || !targets || !orbit) return;
       try {
         const deltaTime = Math.min(0.05, time.deltaTime);
         if (controls.autoRotate) {
@@ -163,7 +164,10 @@ export function createRenderer({ canvas }: RendererOptions) {
   });
 
   const setView = (view: { yaw?: number; pitch?: number; radius?: number }) => orbit?.setTarget(view);
-  return { ready, dispose, setView };
+  const setPaused = (value: boolean) => {
+    paused = value;
+  };
+  return { ready, dispose, setView, setPaused };
 }
 
 export function createMaps(gpu: Gpu) {

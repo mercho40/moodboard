@@ -29,7 +29,14 @@
 	onMount(() => {
 		let disposed = false;
 		const cleanups: (() => void)[] = [];
-		let earthApi: { setView: (v: { yaw?: number; pitch?: number; radius?: number }) => void } | undefined;
+		let earthApi: { setView: (v: { yaw?: number; pitch?: number; radius?: number }) => void; setPaused: (v: boolean) => void } | undefined;
+		let bhApi: { setPaused: (v: boolean) => void } | undefined;
+		let inView = true;
+		const reconcile = () => {
+			// Only the layer you can see renders; the other one waits.
+			bhApi?.setPaused(!inView || p > 0.45);
+			earthApi?.setPaused(!inView || p < 0.2);
+		};
 		let stage: Awaited<ReturnType<typeof import('#lib/three/stage.ts').createStage>> | undefined;
 
 		const onScroll = () => {
@@ -40,6 +47,7 @@
 			const zoomIn = smooth(0.4, 0.6, p);
 			const away = smooth(0.6, 0.92, p);
 			earthApi?.setView({ radius: 7.4 - 3.4 * zoomIn + 9 * away, yaw: 0.62 + p * 0.9 });
+			reconcile();
 		};
 		window.addEventListener('scroll', onScroll, { passive: true });
 		window.addEventListener('resize', onScroll);
@@ -48,7 +56,11 @@
 			window.removeEventListener('resize', onScroll);
 		});
 
-		const io = new IntersectionObserver(([e]) => stage?.setVisible(e.isIntersecting));
+		const io = new IntersectionObserver(([e]) => {
+			inView = e.isIntersecting;
+			stage?.setVisible(inView);
+			reconcile();
+		});
 		io.observe(section);
 		cleanups.push(() => io.disconnect());
 
@@ -65,6 +77,8 @@
 					const a = blackHole({ canvas: bhCanvas });
 					const b = earthRenderer({ canvas: earthCanvas });
 					earthApi = b;
+					bhApi = a;
+					reconcile();
 					cleanups.push(() => a.dispose(), () => b.dispose());
 					a.ready.then(() => (bhReady = true)).catch(() => (gpuFailed = true));
 					b.ready.then(() => (earthReady = true)).catch(() => (gpuFailed = true));

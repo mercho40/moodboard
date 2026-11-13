@@ -156,7 +156,8 @@ export function createStage({ canvas, projects }: StageOptions) {
 	let visible = true;
 	let raf = 0;
 	let lastT = 0;
-	const clock = new THREE.Clock();
+	const t0 = performance.now();
+	const now = () => (performance.now() - t0) / 1000;
 
 	const resize = () => {
 		const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -173,7 +174,7 @@ export function createStage({ canvas, projects }: StageOptions) {
 		raf = 0;
 		if (!visible) return;
 		resize();
-		const t = clock.getElapsedTime();
+		const t = now();
 		const mobile = camera.aspect < 0.9;
 
 		// The computer flies in between 55% and 85% of the intro scroll.
@@ -216,7 +217,7 @@ export function createStage({ canvas, projects }: StageOptions) {
 			if (v && !raf) raf = requestAnimationFrame(loop);
 		},
 		easterEgg() {
-			eggStart = clock.getElapsedTime();
+			eggStart = now();
 			egg = 6;
 		},
 		dispose() {
