@@ -1,0 +1,10 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "simon-portfolio",
+	"compatibility_date": "2026-11-01",
+	// Sitio 100% estático: adapter-static escribe en ./build y Cloudflare lo sirve tal cual.
+	"assets": {
+		"directory": "./build",
+		"html_handling": "auto-trailing-slash"
+	}
+}
