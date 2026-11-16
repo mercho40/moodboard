@@ -179,10 +179,10 @@ export function createStage({ canvas, projects }: StageOptions) {
 
 		// The computer flies in between 55% and 85% of the intro scroll.
 		const fly = easeOut(smooth(0.5, 0.86, progress));
-		const tx = mobile ? 0 : 0.62, ty = mobile ? 0.25 : -0.02;
+		const tx = mobile ? 0 : 0.62, ty = mobile ? 0.42 : -0.02;
 		computer.position.set(lerp(3.4, tx, fly), lerp(1.4, ty, fly) + Math.sin(t * 1.1) * 0.03 * fly, lerp(-1.5, 0, fly));
 		computer.rotation.set(lerp(0.9, 0.12, fly) + Math.sin(t * 0.7) * 0.02, lerp(-2.2, -0.5, fly) + Math.sin(t * 0.5) * 0.04, lerp(0.9, -0.08, fly));
-		const s = mobile ? 0.75 : 1;
+		const s = mobile ? Math.max(0.42, camera.aspect * 0.95) : 1;
 		computer.scale.setScalar(s);
 		computer.visible = progress > 0.45;
 

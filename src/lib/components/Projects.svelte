@@ -15,7 +15,7 @@
 		<!-- C3PO -->
 		<article class="mt-20 grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
 			<div class="card relative -rotate-[0.6deg] rounded-lg p-8 sm:p-10">
-				<div class="flex items-baseline justify-between">
+				<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
 					<p class="meta text-muted">{c3po.year}</p>
 					<p class="meta text-accent">{c3po.stack}</p>
 				</div>
