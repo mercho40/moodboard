@@ -2,6 +2,9 @@
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "simon-portfolio",
 	"compatibility_date": "2026-11-01",
+	"routes": [{ "pattern": "portfolio.mersich.net", "custom_domain": true }],
+	"workers_dev": false,
+	"preview_urls": false,
 	// Sitio 100% estático: adapter-static escribe en ./build y Cloudflare lo sirve tal cual.
 	"assets": {
 		"directory": "./build",
