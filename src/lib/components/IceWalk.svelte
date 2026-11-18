@@ -4,7 +4,6 @@
 
 	let canvas: HTMLCanvasElement;
 	let live = $state(false);
-	const tone: Record<string, string> = { mars: 'text-mars', amber: 'text-[#E0A458]', sky: 'text-sky' };
 
 	onMount(() => {
 		let dispose: (() => void) | undefined;
@@ -50,25 +49,6 @@
 						<p class="meta text-mars">Martian Map</p>
 					</div>
 					<h2 class="text-6xl font-semibold tracking-[-0.045em]">{icewalk.title}</h2>
-					<p class="font-serif text-2xl text-white/80 italic">{icewalk.question}</p>
-					<p class="leading-relaxed text-white/70">{icewalk.body}</p>
-					<dl class="space-y-1.5 pt-2 font-mono text-xs tracking-wider">
-						{#each icewalk.facts as [k, v] (k)}
-							<div class="flex gap-4">
-								<dt class="w-16 shrink-0 text-white/40">{k}</dt>
-								<dd class="text-white/85">{v}</dd>
-							</div>
-						{/each}
-					</dl>
-					<div class="grid grid-cols-3 gap-2 pt-2">
-						{#each icewalk.card as c (c.tool)}
-							<div class="rounded-lg border border-white/15 bg-white/[0.04] p-3">
-								<p class="font-mono text-[10px] tracking-wider text-white/50">{c.tool}</p>
-								<p class="mt-1 font-mono text-[12px] font-medium {tone[c.tone]}">{c.status}</p>
-								<p class="font-mono text-xl font-medium {tone[c.tone]}">{c.pct}</p>
-							</div>
-						{/each}
-					</div>
 				</div>
 			</div>
 		</div>

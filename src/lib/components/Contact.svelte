@@ -4,10 +4,10 @@
 
 <footer id="contacto" class="bg-void px-6 pt-32 pb-12 text-white sm:px-12">
 	<div class="mx-auto max-w-6xl">
-		<p class="font-serif text-[clamp(3rem,9vw,8rem)] leading-none italic">hablemos.</p>
+		<p class="meta text-white/50">Contacto</p>
 		<a
 			href="mailto:{site.email}"
-			class="mt-8 inline-block text-[clamp(1.6rem,4vw,3rem)] font-semibold tracking-[-0.03em] text-sky decoration-2 underline-offset-8 hover:underline"
+			class="mt-6 inline-block text-[clamp(2rem,6vw,4.5rem)] font-semibold tracking-[-0.03em] text-sky decoration-2 underline-offset-8 hover:underline"
 		>
 			{site.email}
 		</a>
