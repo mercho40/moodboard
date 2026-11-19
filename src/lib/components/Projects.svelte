@@ -6,8 +6,7 @@
 
 <section id="proyectos" class="paper relative overflow-hidden px-6 py-28 sm:px-12 sm:py-36">
 	<div class="mx-auto max-w-6xl">
-		<p class="meta text-accent">Proyectos — 2024/26</p>
-		<h2 class="mt-4 text-[clamp(2.6rem,6vw,5rem)] leading-none font-semibold tracking-[-0.04em]">
+		<h2 class="text-[clamp(2.6rem,6vw,5rem)] leading-none font-semibold tracking-[-0.04em]">
 			Cosas que construí
 		</h2>
 

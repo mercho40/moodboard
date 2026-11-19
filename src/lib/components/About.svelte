@@ -7,7 +7,7 @@
 		<div>
 			<p class="meta text-accent">Sobre mí</p>
 			<h2 class="mt-4 text-[clamp(2.6rem,6vw,5rem)] leading-none font-semibold tracking-[-0.04em]">
-				Hola, soy <span class="font-serif font-normal italic">Simon</span>.
+				Hola, soy Simon.
 			</h2>
 			<div class="mt-8 space-y-5 text-xl leading-relaxed text-ink/80">
 				{#each about.paragraphs as para, i (i)}

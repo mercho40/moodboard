@@ -23,7 +23,6 @@
 					<li>{c}</li>
 				{/each}
 			</ul>
-			<p class="-rotate-2 self-end font-hand text-3xl text-white/60">hecho en Buenos Aires · 2026</p>
 		</div>
 	</div>
 </footer>

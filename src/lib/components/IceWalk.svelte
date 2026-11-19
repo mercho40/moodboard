@@ -39,17 +39,11 @@
 
 	<div class="relative mx-auto grid min-h-[110svh] max-w-6xl gap-14 px-6 py-28 sm:px-12 lg:grid-cols-[1.1fr_1fr]">
 		<div class="self-center">
-			<p class="font-serif text-[clamp(2.6rem,6vw,5.5rem)] leading-none italic">mirar hacia arriba</p>
+			<h2 class="text-[clamp(2.6rem,6vw,5rem)] leading-none font-semibold tracking-[-0.04em]">{icewalk.title}</h2>
 
 			<div class="relative mt-14 max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-void/80 backdrop-blur-sm">
 				<img src="/img/icewalk-helmet.webp" alt="Vista de casco de IceWalk: el terreno de Marte con la ruta planificada" class="aspect-[16/7] w-full object-cover" loading="lazy" />
-				<div class="space-y-4 p-7">
-					<div class="flex items-baseline justify-between gap-4">
-						<p class="meta text-white/55">NASA Space Apps Challenge 2026</p>
-						<p class="meta text-mars">Martian Map</p>
-					</div>
-					<h2 class="text-6xl font-semibold tracking-[-0.045em]">{icewalk.title}</h2>
-				</div>
+				<p class="meta p-7 text-white/55">NASA Space Apps Challenge 2026</p>
 			</div>
 		</div>
 
@@ -70,8 +64,6 @@
 				<img src="/img/s1094b-hirise.webp" alt="Foto HiRISE del cráter S1094b en Marte" class="aspect-square w-full object-cover" loading="lazy" />
 				<figcaption class="mt-3 font-hand text-2xl">S1094b — hielo en Marte</figcaption>
 			</figure>
-			<p class="meta absolute top-[38rem] left-8 rotate-[4deg] text-white/35">HiRISE · NASA/JPL-Caltech/UArizona</p>
-			<p class="absolute right-0 bottom-6 -rotate-3 font-hand text-4xl text-mars">¡pasamos a la etapa global!</p>
 		</div>
 	</div>
 </section>
