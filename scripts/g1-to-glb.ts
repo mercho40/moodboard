@@ -26,7 +26,7 @@ const links = [...urdf.matchAll(/<link name="([^"]+)">([\s\S]*?)<\/link>/g)].map
 		material: (visual && attr(visual, 'material', 'name')) ?? 'white'
 	};
 });
-const joints = [...urdf.matchAll(/<joint name="([^"]+)" type="([^"]+)">([\s\S]*?)<\/joint>/g)].map(([, name, type, body]) => ({
+const joints = [...urdf.matchAll(/<joint name="([^"]+)" type="([^"]+)"[^>]*>([\s\S]*?)<\/joint>/g)].map(([, name, type, body]) => ({
 	name,
 	type,
 	parent: attr(body, 'parent', 'link')!,
