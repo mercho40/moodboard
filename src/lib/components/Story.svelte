@@ -54,7 +54,7 @@
 	});
 
 	const panel = 'relative flex min-h-svh items-end px-6 pt-[52svh] pb-20 sm:px-12 lg:items-center lg:py-28';
-	const col = 'w-full max-w-xl lg:w-[44%]';
+	const col = 'frost w-full max-w-xl lg:w-[44%]';
 	const h2 = 'text-[clamp(2.8rem,7vw,5.5rem)] leading-none font-semibold tracking-[-0.045em]';
 	const body = 'mt-6 text-lg leading-relaxed text-white/75 sm:text-xl';
 	const link = 'meta mt-8 inline-block text-sky hover:underline';

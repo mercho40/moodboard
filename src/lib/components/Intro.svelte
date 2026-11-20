@@ -168,7 +168,7 @@
 			style:transform="translateY({(1 - t2) * (p < 0.45 ? 24 : -24)}px)"
 			aria-hidden={t2 < 0.5}
 		>
-			<div class="w-full max-w-xl lg:w-[44%]">
+			<div class="frost w-full max-w-xl lg:w-[44%]">
 				<h2 class="text-[clamp(2.4rem,6vw,5rem)] leading-none font-semibold tracking-[-0.045em]">Hola, soy Simon.</h2>
 				<div class="mt-6 space-y-4 text-[0.95rem] leading-relaxed text-white/80 sm:text-lg">
 					{#each about.paragraphs as para, i (i)}

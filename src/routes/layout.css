@@ -80,3 +80,20 @@ body {
 		animation-duration: 0.01ms !important;
 	}
 }
+
+/* Vidrio esmerilado detrás de las descripciones: desenfoca el cielo y los objetos que pasan. */
+.frost {
+	margin-inline: -1.25rem;
+	padding: 1.5rem 1.25rem;
+	border: 1px solid rgb(255 255 255 / 0.08);
+	border-radius: 1.25rem;
+	background: rgb(0 0 0 / 0.35);
+	-webkit-backdrop-filter: blur(18px) saturate(1.2);
+	backdrop-filter: blur(18px) saturate(1.2);
+}
+@media (min-width: 640px) {
+	.frost {
+		margin-inline: -2rem;
+		padding: 2rem;
+	}
+}
