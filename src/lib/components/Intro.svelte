@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { site, screenList } from '#lib/content.ts';
+	import { site, screenList, about } from '#lib/content.ts';
 
 	let { onstage }: { onstage?: (api: { easterEgg: () => void }) => void } = $props();
 
@@ -20,11 +20,14 @@
 		return t * t * (3 - 2 * t);
 	};
 
-	const bh = $derived(1 - smooth(0.24, 0.42, p));
-	const earth = $derived(smooth(0.24, 0.42, p));
-	const t1 = $derived(1 - smooth(0.06, 0.18, p));
-	const t2 = $derived(smooth(0.33, 0.41, p) * (1 - smooth(0.54, 0.62, p)));
-	const t3 = $derived(smooth(0.74, 0.84, p));
+	// Línea de tiempo del scroll (0 → 1): agujero negro → Tierra con "sobre mí" → Apple II.
+	const bh = $derived(1 - smooth(0.13, 0.26, p));
+	const earth = $derived(smooth(0.13, 0.26, p));
+	const t1 = $derived(1 - smooth(0.04, 0.12, p));
+	const t2 = $derived(smooth(0.25, 0.32, p) * (1 - smooth(0.56, 0.63, p)));
+	const t3 = $derived(smooth(0.86, 0.94, p));
+	// La Tierra se corre a la derecha (abajo en celular) mientras se lee "sobre mí".
+	const shift = $derived(smooth(0.2, 0.32, p) * (1 - smooth(0.6, 0.76, p)));
 
 	onMount(() => {
 		let disposed = false;
@@ -34,19 +37,20 @@
 		let inView = true;
 		const reconcile = () => {
 			// Only the layer you can see renders; the other one waits.
-			bhApi?.setPaused(!inView || p > 0.45);
-			earthApi?.setPaused(!inView || p < 0.2);
+			bhApi?.setPaused(!inView || p > 0.3);
+			earthApi?.setPaused(!inView || p < 0.1);
 		};
 		let stage: Awaited<ReturnType<typeof import('#lib/three/stage.ts').createStage>> | undefined;
 
 		const onScroll = () => {
 			const r = section.getBoundingClientRect();
 			p = clamp01(-r.top / Math.max(1, r.height - window.innerHeight));
-			stage?.setProgress(p);
-			// Earth: zoom in towards "Buenos Aires", then fall away behind the computer.
-			const zoomIn = smooth(0.4, 0.6, p);
-			const away = smooth(0.6, 0.92, p);
-			earthApi?.setView({ radius: 7.4 - 3.4 * zoomIn + 9 * away, yaw: 0.62 + p * 0.9 });
+			// La escena de la Apple II usa su propia escala: su vuelo empieza en p = 0.6.
+			stage?.setProgress(p < 0.6 ? p * 0.75 : 0.45 + ((p - 0.6) / 0.4) * 0.55);
+			// Tierra: se acerca mientras leés, después se aleja detrás de la compu.
+			const zoomIn = smooth(0.18, 0.4, p);
+			const away = smooth(0.62, 0.92, p);
+			earthApi?.setView({ radius: 7.4 - 2.6 * zoomIn + 9 * away, yaw: 0.62 + p * 0.9 });
 			reconcile();
 		};
 		window.addEventListener('scroll', onScroll, { passive: true });
@@ -107,7 +111,9 @@
 	});
 </script>
 
-<section bind:this={section} class="relative h-[420vh] bg-void text-white" aria-label="Portada">
+<section bind:this={section} class="relative h-[560vh] bg-void text-white" aria-label="Portada">
+	<!-- Ancla del nav: el punto del scroll donde se lee "sobre mí" (p ≈ 0.44). -->
+	<div id="sobre-mi" class="absolute top-[202svh]" aria-hidden="true"></div>
 	<div class="sticky top-0 h-svh overflow-hidden">
 		<!-- Imágenes fijas: se ven mientras carga WebGPU, o siempre si el navegador no lo soporta. -->
 		<img
@@ -116,22 +122,26 @@
 			class="absolute inset-0 size-full object-cover transition-opacity duration-700"
 			style:opacity={bhReady && !gpuFailed ? 0 : bh}
 		/>
-		<img
-			src="/img/fallback-earth.webp"
-			alt=""
-			class="absolute inset-0 size-full object-cover transition-opacity duration-700"
-			style:opacity={earthReady && !gpuFailed ? 0 : earth}
-		/>
+		<div class="earth-layer" style:--shift={shift}>
+			<img
+				src="/img/fallback-earth.webp"
+				alt=""
+				class="absolute inset-0 size-full object-cover transition-opacity duration-700"
+				style:opacity={earthReady && !gpuFailed ? 0 : earth}
+			/>
+		</div>
 		<canvas
 			bind:this={bhCanvas}
 			class="pointer-events-none absolute inset-0 size-full transition-opacity duration-700"
 			style:opacity={bhReady && !gpuFailed ? bh : 0}
 		></canvas>
-		<canvas
-			bind:this={earthCanvas}
-			class="pointer-events-none absolute inset-0 size-full transition-opacity duration-700"
-			style:opacity={earthReady && !gpuFailed ? earth : 0}
-		></canvas>
+		<div class="earth-layer" style:--shift={shift}>
+			<canvas
+				bind:this={earthCanvas}
+				class="pointer-events-none absolute inset-0 size-full transition-opacity duration-700"
+				style:opacity={earthReady && !gpuFailed ? earth : 0}
+			></canvas>
+		</div>
 		<canvas bind:this={threeCanvas} class="pointer-events-none absolute inset-0 size-full"></canvas>
 
 		<!-- 01 · hero -->
@@ -140,9 +150,6 @@
 			<h1 class="text-[clamp(3.5rem,11vw,10rem)] leading-[0.9] font-semibold tracking-[-0.045em]">
 				{site.name}
 			</h1>
-			<p class="mt-3 font-serif text-[clamp(1.6rem,3.6vw,3rem)] text-white/85 italic">
-				{site.tagline}
-			</p>
 		</div>
 		<p
 			class="meta absolute bottom-6 left-1/2 -translate-x-1/2 text-white/50"
@@ -152,13 +159,30 @@
 			scroll ↓
 		</p>
 
-		<!-- 02 · la Tierra -->
-		<div class="absolute inset-x-0 bottom-0 px-6 pb-16 sm:px-12 sm:pb-20" style:opacity={t2} aria-hidden={t2 < 0.5}>
-			<p class="font-serif text-[clamp(2.4rem,6vw,5.5rem)] leading-none italic">desde Buenos Aires,</p>
-			<p class="mt-2 text-[clamp(2rem,5vw,4.5rem)] leading-none font-semibold tracking-[-0.04em]">
-				hacia Marte.
-			</p>
-			<p class="meta mt-5 text-white/55">34.60°S · 58.38°W</p>
+		<!-- 02 · la Tierra: sobre mí -->
+		<div class="absolute inset-x-0 bottom-0 h-[70svh] bg-gradient-to-t from-void via-void/80 to-transparent lg:hidden" style:opacity={t2} aria-hidden="true"></div>
+		<div
+			class="absolute inset-0 flex items-end px-6 pb-12 sm:px-12 lg:items-center lg:pb-0"
+			style:opacity={t2}
+			style:transform="translateY({(1 - t2) * (p < 0.45 ? 24 : -24)}px)"
+			aria-hidden={t2 < 0.5}
+		>
+			<div class="w-full max-w-xl lg:w-[44%]">
+				<h2 class="text-[clamp(2.4rem,6vw,5rem)] leading-none font-semibold tracking-[-0.045em]">Hola, soy Simon.</h2>
+				<div class="mt-6 space-y-4 text-[0.95rem] leading-relaxed text-white/80 sm:text-lg">
+					{#each about.paragraphs as para, i (i)}
+						<p>{para}</p>
+					{/each}
+				</div>
+				<dl class="mt-8 hidden gap-x-8 gap-y-3 font-mono text-sm sm:grid sm:grid-cols-2">
+					{#each about.facts as [k, v] (k)}
+						<div class="border-t border-white/15 pt-3">
+							<dt class="meta text-white/50">{k}</dt>
+							<dd class="mt-1">{v}</dd>
+						</div>
+					{/each}
+				</dl>
+			</div>
 		</div>
 
 		<!-- 03 · la compu vuela -->
@@ -175,3 +199,20 @@
 		</div>
 	</div>
 </section>
+
+<style>
+	.earth-layer {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		transform: translateY(calc(var(--shift) * -20svh));
+	}
+	/* Escritorio: canvas más ancho que la pantalla, para correr la Tierra sin que se vea el borde. */
+	@media (min-width: 1024px) {
+		.earth-layer {
+			width: 150vw;
+			transform: translateX(calc(-25vw + var(--shift) * 22vw));
+		}
+	}
+</style>

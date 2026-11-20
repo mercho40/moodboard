@@ -2,7 +2,6 @@
 
 export const site = {
 	name: 'Simon Mersich',
-	tagline: 'construyo cosas que piensan',
 	meta: '17 años · Buenos Aires · ORT Belgrano',
 	email: 'simon@mersich.net',
 	links: [

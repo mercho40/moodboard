@@ -26,7 +26,7 @@
 </script>
 
 <svelte:head>
-	<title>Simon Mersich — construyo cosas que piensan</title>
+	<title>Simon Mersich</title>
 	<meta
 		name="description"
 		content="Portfolio de Simon Mersich, 17 años, Buenos Aires. C3PO (un robot humanoide controlado por Claude), IceWalk (NASA Space Apps 2026), RestoMan y más."
