@@ -316,8 +316,31 @@ export function createRenderer({ canvas }: RendererOptions) {
     paused = value;
     reconcileLoop();
   };
-  return { ready, dispose, setPaused };
+  // Portfolio: la cámara se acerca con el scroll. Cambiar la geometría obliga a rehacer el bake
+  // (el trazado de geodésicas), así que solo se pide cuando el valor cambia de verdad.
+  const view = { dive: 0 };
+  const setView = (next: { dive?: number }) => {
+    const d = Math.min(1, Math.max(0, next.dive ?? view.dive));
+    if (Math.abs(d - view.dive) < 0.002) return;
+    view.dive = d;
+    const base = mobileQuery.matches
+      ? { centerX: 0, centerY: 0, cameraRoll: 0 }
+      : desktopLayout;
+    const e = d * d * (3 - 2 * d);
+    // Baja hacia el agujero y sube sobre el disco: así no atravesamos el disco (ISCO = 3)
+    // y la sombra (esfera de fotones = 1.5) termina tapando toda la pantalla.
+    settings.distance = 13.5 + (DIVE_DISTANCE - 13.5) * e;
+    settings.cameraY = 0.16 + (DIVE_PITCH - 0.16) * e;
+    settings.centerX = base.centerX * (1 - e);
+    settings.centerY = base.centerY * (1 - e);
+    settings.cameraRoll = base.cameraRoll * (1 - e);
+    forceBake = true;
+  };
+  return { ready, dispose, setPaused, setView };
 }
+
+const DIVE_DISTANCE = 2.6;
+const DIVE_PITCH = 0.75;
 
 function clockMs(): number {
   return typeof performance === "undefined" ? Date.now() : performance.now();

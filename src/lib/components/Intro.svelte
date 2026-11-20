@@ -20,26 +20,32 @@
 		return t * t * (3 - 2 * t);
 	};
 
-	// Línea de tiempo del scroll (0 → 1): agujero negro → Tierra con "sobre mí" → Apple II.
-	const bh = $derived(1 - smooth(0.13, 0.26, p));
-	// Al final la Tierra se apaga y queda el cielo fijo de la página (el de las secciones).
-	const earth = $derived(smooth(0.13, 0.26, p) * (1 - smooth(0.7, 0.84, p)));
-	const t1 = $derived(1 - smooth(0.04, 0.12, p));
-	const t2 = $derived(smooth(0.25, 0.32, p) * (1 - smooth(0.56, 0.63, p)));
+	// Línea de tiempo del scroll (0 → 1):
+	// 0.03–0.20  la cámara cae dentro del agujero negro hasta que la sombra llena la pantalla
+	// 0.20–0.34  desde el negro aparece la Tierra, lejísimos, y se acerca
+	// 0.34–0.60  "sobre mí" · 0.60–1  la Apple II
+	const dive = $derived(smooth(0.03, 0.2, p));
+	const bh = $derived(1 - smooth(0.18, 0.22, p));
+	const out = $derived(1 - smooth(0.7, 0.84, p)); // al final queda el cielo fijo de la página
+	const earth = $derived(smooth(0.2, 0.27, p) * out);
+	const arrive = $derived(smooth(0.19, 0.36, p));
+	const t1 = $derived(1 - smooth(0.02, 0.08, p));
+	const t2 = $derived(smooth(0.33, 0.39, p) * (1 - smooth(0.58, 0.64, p)));
 	const t3 = $derived(smooth(0.86, 0.94, p));
 	// La Tierra se corre a la derecha (abajo en celular) mientras se lee "sobre mí".
-	const shift = $derived(smooth(0.2, 0.32, p) * (1 - smooth(0.6, 0.76, p)));
+	const shift = $derived(smooth(0.27, 0.37, p) * (1 - smooth(0.6, 0.76, p)));
 
 	onMount(() => {
 		let disposed = false;
 		const cleanups: (() => void)[] = [];
 		let earthApi: { setView: (v: { yaw?: number; pitch?: number; radius?: number }) => void; setPaused: (v: boolean) => void } | undefined;
-		let bhApi: { setPaused: (v: boolean) => void } | undefined;
+		let bhApi: { setPaused: (v: boolean) => void; setView: (v: { dive?: number }) => void } | undefined;
 		let inView = true;
 		const reconcile = () => {
 			// Only the layer you can see renders; the other one waits.
-			bhApi?.setPaused(!inView || p > 0.3);
-			earthApi?.setPaused(!inView || p < 0.1 || p > 0.86);
+			bhApi?.setPaused(!inView || p > 0.23);
+			// La Tierra arranca un poco antes de verse, para que su cámara ya esté lejos.
+			earthApi?.setPaused(!inView || p < 0.13 || p > 0.86);
 		};
 		let stage: Awaited<ReturnType<typeof import('#lib/three/stage.ts').createStage>> | undefined;
 
@@ -48,10 +54,11 @@
 			p = clamp01(-r.top / Math.max(1, r.height - window.innerHeight));
 			// La escena de la Apple II usa su propia escala: su vuelo empieza en p = 0.6.
 			stage?.setProgress(p < 0.6 ? p * 0.75 : 0.45 + ((p - 0.6) / 0.4) * 0.55);
-			// Tierra: se acerca mientras leés, después se aleja detrás de la compu.
-			const zoomIn = smooth(0.18, 0.4, p);
+			bhApi?.setView({ dive: smooth(0.03, 0.2, p) });
+			// Tierra: llega desde lejos, se acerca mientras leés y después se aleja detrás de la compu.
+			const zoomIn = smooth(0.32, 0.46, p);
 			const away = smooth(0.62, 0.92, p);
-			earthApi?.setView({ radius: 7.4 - 2.6 * zoomIn + 9 * away, yaw: 0.62 + p * 0.9 });
+			earthApi?.setView({ radius: 7.4 + 48 * (1 - arrive) - 2.6 * zoomIn + 9 * away, yaw: 0.62 + p * 0.9 });
 			reconcile();
 		};
 		window.addEventListener('scroll', onScroll, { passive: true });
@@ -113,15 +120,18 @@
 </script>
 
 <section bind:this={section} class="relative h-[560vh] text-white" aria-label="Portada">
-	<!-- Ancla del nav: el punto del scroll donde se lee "sobre mí" (p ≈ 0.44). -->
-	<div id="sobre-mi" class="absolute top-[202svh]" aria-hidden="true"></div>
+	<!-- Ancla del nav: el punto del scroll donde se lee "sobre mí" (p ≈ 0.48). -->
+	<div id="sobre-mi" class="absolute top-[221svh]" aria-hidden="true"></div>
 	<div class="sticky top-0 h-svh overflow-hidden">
+		<div class="absolute inset-0 bg-black" style:opacity={out}></div>
 		<!-- Imágenes fijas: se ven mientras carga WebGPU, o siempre si el navegador no lo soporta. -->
 		<img
 			src="/img/fallback-black-hole.webp"
 			alt=""
-			class="absolute inset-0 size-full object-cover transition-opacity duration-700"
+			class="absolute inset-0 size-full origin-[85%_35%] object-cover transition-opacity duration-700"
 			style:opacity={bhReady && !gpuFailed ? 0 : bh}
+			style:transform="scale({1 + 7 * dive * dive})"
+			style:filter="blur({dive * 6}px)"
 		/>
 		<div class="earth-layer" style:--shift={shift}>
 			<img
@@ -129,12 +139,14 @@
 				alt=""
 				class="absolute inset-0 size-full object-cover transition-opacity duration-700"
 				style:opacity={earthReady && !gpuFailed ? 0 : earth}
+				style:transform="scale({0.15 + 0.85 * arrive})"
 			/>
 		</div>
 		<canvas
 			bind:this={bhCanvas}
-			class="pointer-events-none absolute inset-0 size-full transition-opacity duration-700"
+			class="pointer-events-none absolute inset-0 size-full"
 			style:opacity={bhReady && !gpuFailed ? bh : 0}
+			style:transform="scale({1 + 0.25 * dive * dive})"
 		></canvas>
 		<div class="earth-layer" style:--shift={shift}>
 			<canvas
