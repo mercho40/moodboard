@@ -81,19 +81,20 @@ body {
 	}
 }
 
-/* Vidrio esmerilado detrás de las descripciones: desenfoca el cielo y los objetos que pasan. */
+/* Un velo suave detrás de las descripciones: poco desenfoque, sin bordes, que se difumina hacia afuera. */
 .frost {
-	margin-inline: -1.25rem;
-	padding: 1.5rem 1.25rem;
-	border: 1px solid rgb(255 255 255 / 0.08);
-	border-radius: 1.25rem;
-	background: rgb(0 0 0 / 0.35);
-	-webkit-backdrop-filter: blur(18px) saturate(1.2);
-	backdrop-filter: blur(18px) saturate(1.2);
+	position: relative;
+	isolation: isolate;
 }
-@media (min-width: 640px) {
-	.frost {
-		margin-inline: -2rem;
-		padding: 2rem;
-	}
+.frost::before {
+	content: '';
+	position: absolute;
+	inset: -3rem -4rem;
+	z-index: -1;
+	background: rgb(0 0 0 / 0.25);
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+	-webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent);
+	mask-image: radial-gradient(closest-side, #000 45%, transparent);
+	pointer-events: none;
 }
