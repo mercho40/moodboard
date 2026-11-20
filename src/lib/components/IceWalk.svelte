@@ -43,7 +43,10 @@
 
 			<div class="relative mt-14 max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-void/80 backdrop-blur-sm">
 				<img src="/img/icewalk-helmet.webp" alt="Vista de casco de IceWalk: el terreno de Marte con la ruta planificada" class="aspect-[16/7] w-full object-cover" loading="lazy" />
-				<p class="meta p-7 text-white/55">NASA Space Apps Challenge 2026</p>
+				<div class="space-y-3 p-7">
+					<p class="meta text-white/55">NASA Space Apps Challenge 2026</p>
+					<p class="leading-relaxed text-white/80">{icewalk.summary}</p>
+				</div>
 			</div>
 		</div>
 

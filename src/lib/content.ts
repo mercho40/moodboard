@@ -60,6 +60,8 @@ export const receipt = [
 
 export const icewalk = {
 	title: 'IceWalk',
+	summary:
+		'IceWalk planifica caminatas para buscar hielo en Marte: estima qué tan probable es encontrar hielo al alcance de cada instrumento y recomienda cuál llevar. Después arma una ruta segura para dos astronautas con las reglas de la NASA y la recalcula con cada medición.',
 } as const;
 
 export const about = {
