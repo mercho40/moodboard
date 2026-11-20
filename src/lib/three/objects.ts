@@ -62,7 +62,7 @@ export function g1(): Obj {
 			const m = o as THREE.Mesh;
 			if (m.isMesh) m.geometry = toCreasedNormals(m.geometry, 0.6);
 			const axis = o.userData?.axis as number[] | undefined;
-			if (axis) joints.push({ node: o, base: o.quaternion.clone(), axis: new THREE.Vector3(...axis).normalize() });
+			if (axis && o.userData.type !== 'fixed') joints.push({ node: o, base: o.quaternion.clone(), axis: new THREE.Vector3(...axis).normalize() });
 		});
 		// Brazos relajados, un poco abiertos.
 		set('left_shoulder_roll_joint', 0.18);
@@ -86,7 +86,6 @@ export function g1(): Obj {
 			set('right_shoulder_yaw_joint', -1.5 * k);
 			set('right_elbow_joint', 0.5 + (-0.5 + wave) * k);
 			set('waist_yaw_joint', Math.sin(t * 0.4) * 0.12);
-			set('head_joint', Math.sin(t * 0.4) * 0.2);
 		}
 	};
 }
@@ -457,77 +456,6 @@ export function medal(): Obj {
 		ready: Promise.resolve(),
 		tick(t) {
 			group.rotation.z = Math.sin(t * 0.9) * 0.04;
-		}
-	};
-}
-
-// ─── Sobre mí · cinturón negro de taekwondo, 1er dan ─────────────────────────
-export function belt(): Obj {
-	const group = new THREE.Group();
-	const fabric = new THREE.MeshPhysicalMaterial({ color: 0x141414, roughness: 0.8, sheen: 1, sheenColor: new THREE.Color(0x6a7078), sheenRoughness: 0.5 });
-	const strap = (path: THREE.Curve<THREE.Vector3>, steps: number, width = 0.16, thick = 0.025, closed = false) => {
-		const shape = new THREE.Shape();
-		shape.moveTo(-thick / 2, -width / 2);
-		shape.lineTo(thick / 2, -width / 2);
-		shape.lineTo(thick / 2, width / 2);
-		shape.lineTo(-thick / 2, width / 2);
-		shape.closePath();
-		const g = new THREE.ExtrudeGeometry(shape, { steps, extrudePath: path, bevelEnabled: false });
-		if (closed) g.computeVertexNormals();
-		return new THREE.Mesh(g, fabric);
-	};
-	// Vuelta del cinturón (elipse inclinada, como si estuviera atado a una cintura).
-	const loopCurve = () =>
-		new THREE.CatmullRomCurve3(
-			Array.from({ length: 48 }, (_, i) => {
-				const a = (i / 48) * Math.PI * 2 + Math.PI / 2;
-				return new THREE.Vector3(Math.cos(a) * 0.7, Math.sin(a * 2) * 0.015, Math.sin(a) * 0.45);
-			}),
-			true
-		);
-	const ring = new THREE.Group();
-	ring.add(strap(loopCurve(), 160, 0.16, 0.025, true));
-	const ring2 = strap(loopCurve(), 160, 0.16, 0.025, true);
-	ring2.scale.setScalar(1.035);
-	ring2.position.y = -0.01;
-	ring.add(ring2);
-	ring.rotation.x = 0.42;
-	ring.position.y = 0.45;
-	group.add(ring);
-	// Nudo.
-	const knot = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.2, 0.09, 4, 0.04), fabric);
-	knot.position.set(0, 0.36, 0.48);
-	knot.rotation.set(0.42, 0, 0.6);
-	group.add(knot);
-	// Puntas que cuelgan.
-	const tail = (dx: number, sway: number) =>
-		new THREE.CatmullRomCurve3([
-			new THREE.Vector3(0, 0.3, 0.5),
-			new THREE.Vector3(dx * 0.4, 0.05, 0.56),
-			new THREE.Vector3(dx * 0.6 + sway, -0.35, 0.57),
-			new THREE.Vector3(dx * 0.68 + sway * 1.5, -0.8, 0.55)
-		]);
-	const tails = [-0.35, 0.3].map((dx) => {
-		const m = strap(tail(dx, 0), 40);
-		group.add(m);
-		return { m, dx };
-	});
-	// La barra dorada del 1er dan, cerca de la punta.
-	const bar = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.04, 0.03), new THREE.MeshStandardMaterial({ color: 0xd8a93b, metalness: 1, roughness: 0.3 }));
-	group.add(bar);
-	const place = () => {
-		const c = tail(tails[1].dx, 0);
-		const p = c.getPointAt(0.82);
-		bar.position.copy(p).add(new THREE.Vector3(0, 0, 0.012));
-		const tg = c.getTangentAt(0.82);
-		bar.rotation.z = Math.atan2(tg.y, tg.x) + Math.PI / 2;
-	};
-	place();
-	return {
-		group,
-		ready: Promise.resolve(),
-		tick(t) {
-			group.rotation.z = Math.sin(t * 0.8) * 0.03;
 		}
 	};
 }
