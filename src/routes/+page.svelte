@@ -2,10 +2,7 @@
 	import { onMount } from 'svelte';
 	import Nav from '#lib/components/Nav.svelte';
 	import Intro from '#lib/components/Intro.svelte';
-	import Projects from '#lib/components/Projects.svelte';
-	import IceWalk from '#lib/components/IceWalk.svelte';
-	import About from '#lib/components/About.svelte';
-	import Contact from '#lib/components/Contact.svelte';
+	import Story from '#lib/components/Story.svelte';
 
 	let stage: { easterEgg: () => void } | undefined;
 	let egg = $state(0);
@@ -40,11 +37,8 @@
 <Nav />
 <main>
 	<Intro onstage={(api: { easterEgg: () => void }) => (stage = api)} />
-	<Projects />
-	<IceWalk />
-	<About />
+	<Story />
 </main>
-<Contact />
 
 {#key egg}
 	{#if egg > 0}

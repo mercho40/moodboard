@@ -81,6 +81,6 @@ export const about = {
 export const credits = [
 	'Agujero negro y Tierra: ejemplos de vgpu (MIT, © Vercel)',
 	'Apple II 3D: “Apple II Computer” de dark_igorek en Sketchfab (CC BY 4.0)',
-	'Foto del Unitree G1: Sayanesy, Wikimedia Commons (CC0)',
-	'S1094b: HiRISE, NASA/JPL-Caltech/UArizona'
+	'Unitree G1 3D: modelo oficial de unitree_ros (BSD-3-Clause, © Unitree Robotics)',
+	'Textura de Marte: Solar System Scope (CC BY 4.0)'
 ];

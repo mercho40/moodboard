@@ -4,7 +4,8 @@ Portfolio personal (trabajo para el colegio), en español. Basado en el moodboar
 https://www.figma.com/design/CX6ac9YEwoeZboAPx7BmTx
 
 - **Portada con scroll:** agujero negro → la Tierra → una Apple II 3D que entra volando con los proyectos en la pantalla.
-- **IceWalk:** Marte y la Luna dibujados en WebGPU (`src/lib/gpu/planets.ts`).
+- **Secciones:** un objeto 3D por sección en un solo canvas de three.js (`src/lib/three/objects.ts`, `story.ts`): Unitree G1, Marte, impresora de comandas, teléfono, medalla, cinturón negro y la Apple II.
+- **G1:** convertido del URDF oficial de Unitree con `bun scripts/g1-to-glb.ts` y comprimido con `gltf-transform simplify` + `meshopt`.
 - **Easter egg:** escribí `ye`.
 
 ## Comandos
