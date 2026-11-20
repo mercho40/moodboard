@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { projects, icewalk, receipt, about, site, credits } from '#lib/content.ts';
+	import { projects, icewalk, receipt, site, credits } from '#lib/content.ts';
 
 	const [c3po, restoman, lendy] = projects;
 
@@ -37,7 +37,7 @@
 				if (disposed) return;
 				story = createStory({
 					canvas,
-					objects: [o.g1(), o.mars(), o.printer(), o.phone(), o.medal(), o.belt(), o.appleII([site.email, 'github.com/mercho40', 'simon.mersich.net'])]
+					objects: [o.g1(), o.mars(), o.printer(), o.phone(), o.medal(), o.appleII([site.email, 'github.com/mercho40', 'simon.mersich.net'])]
 				});
 				onScroll();
 				live = true;
@@ -61,11 +61,11 @@
 	const link = 'meta mt-8 inline-block text-sky hover:underline';
 </script>
 
-<section bind:this={section} class="relative bg-void text-white">
+<section bind:this={section} class="relative bg-black text-white">
 	<div class="pointer-events-none sticky top-0 -mb-[100svh] h-svh" aria-hidden="true">
 		<canvas bind:this={canvas} class="size-full transition-opacity duration-1000" style:opacity={live ? 1 : 0}></canvas>
 		<!-- En celular el texto va abajo, sobre el objeto: un degradé para que se lea. -->
-		<div class="absolute inset-x-0 bottom-0 h-[55svh] bg-gradient-to-t from-void via-void/85 to-transparent lg:hidden"></div>
+		<div class="absolute inset-x-0 bottom-0 h-[55svh] bg-gradient-to-t from-black via-black/85 to-transparent lg:hidden"></div>
 	</div>
 
 	<article id="proyectos" bind:this={panels[0]} class={panel}>
@@ -110,26 +110,7 @@
 		</div>
 	</article>
 
-	<article id="sobre-mi" bind:this={panels[5]} class={panel}>
-		<div class={col}>
-			<h2 class={h2}>Hola, soy Simon.</h2>
-			<div class="mt-8 space-y-5 text-lg leading-relaxed text-white/75">
-				{#each about.paragraphs as para, i (i)}
-					<p>{para}</p>
-				{/each}
-			</div>
-			<dl class="mt-10 grid gap-x-8 gap-y-3 font-mono text-sm sm:grid-cols-2">
-				{#each about.facts as [k, v] (k)}
-					<div class="border-t border-white/10 pt-3">
-						<dt class="meta text-white/45">{k}</dt>
-						<dd class="mt-1">{v}</dd>
-					</div>
-				{/each}
-			</dl>
-		</div>
-	</article>
-
-	<article id="contacto" bind:this={panels[6]} class={panel}>
+	<article id="contacto" bind:this={panels[5]} class={panel}>
 		<div class={col}>
 			<p class="meta text-white/50">Contacto</p>
 			<a
@@ -147,7 +128,7 @@
 	</article>
 </section>
 
-<footer class="relative bg-void px-6 pb-12 text-white sm:px-12">
+<footer class="relative bg-black px-6 pb-12 text-white sm:px-12">
 	<ul class="space-y-1.5 border-t border-white/10 pt-8 font-mono text-[11px] tracking-wide text-white/40">
 		{#each credits as c (c)}
 			<li>{c}</li>

@@ -1,5 +1,5 @@
 // Escena de las secciones: un solo canvas fijo; cada sección tiene su objeto 3D, que entra
-// desde abajo cuando la sección llega al centro de la pantalla y se va por arriba.
+// desde arriba cuando la sección llega al centro de la pantalla y se va por abajo.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Obj } from './objects.ts';
@@ -37,17 +37,34 @@ export function createStory({ canvas, objects }: StoryOptions) {
 	camera.position.set(0, 0, 6);
 	const halfH = Math.tan(THREE.MathUtils.degToRad(15)) * 6;
 
-	// Estrellas, para que el fondo siga siendo el espacio de la portada.
-	const N = 1400;
-	const sp = new Float32Array(N * 3);
+	// Estrellas como las del cielo de la Tierra (vgpu): densas, redondas, de tamaños distintos.
+	// Están fijas respecto a la cámara, así el fondo es el mismo en todas las secciones.
+	const N = 6000;
+	const sp = new Float32Array(N * 3), ss = new Float32Array(N), sa = new Float32Array(N);
+	const Z = -10, H = Math.tan(THREE.MathUtils.degToRad(15)) * 16;
 	for (let i = 0; i < N; i++) {
-		sp[i * 3] = (Math.random() - 0.5) * 30;
-		sp[i * 3 + 1] = (Math.random() - 0.5) * 60;
-		sp[i * 3 + 2] = -6 - Math.random() * 14;
+		sp[i * 3] = (Math.random() - 0.5) * H * 2 * 2.6;
+		sp[i * 3 + 1] = (Math.random() - 0.5) * H * 2;
+		sp[i * 3 + 2] = Z;
+		const r = Math.random();
+		ss[i] = r < 0.7 ? 2.2 + Math.random() * 2 : r < 0.95 ? 4.2 + Math.random() * 2.4 : 6.6 + Math.random() * 3;
+		sa[i] = 0.6 + Math.random() * 0.4;
 	}
 	const sg = new THREE.BufferGeometry();
 	sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-	const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.035, transparent: true, opacity: 0.55, depthWrite: false }));
+	sg.setAttribute('size', new THREE.BufferAttribute(ss, 1));
+	sg.setAttribute('alpha', new THREE.BufferAttribute(sa, 1));
+	const starMat = new THREE.ShaderMaterial({
+		transparent: true,
+		depthWrite: false,
+		uniforms: { dpr: { value: 1 } },
+		vertexShader: `attribute float size; attribute float alpha; uniform float dpr; varying float vA;
+			void main(){ vA = alpha; gl_PointSize = size * dpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+		fragmentShader: `varying float vA;
+			void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .15, d) * vA; gl_FragColor = vec4(vec3(1.), a); }`
+	});
+	const stars = new THREE.Points(sg, starMat);
+	stars.renderOrder = -1;
 	scene.add(stars);
 
 	const holders = objects.map((o) => {
@@ -72,6 +89,7 @@ export function createStory({ canvas, objects }: StoryOptions) {
 			renderer.setSize(w, h, false);
 			camera.aspect = w / Math.max(1, h);
 			camera.updateProjectionMatrix();
+			starMat.uniforms.dpr.value = dpr;
 		}
 	};
 
@@ -92,11 +110,10 @@ export function createStory({ canvas, objects }: StoryOptions) {
 			h.visible = Math.abs(d) < 1.05;
 			if (!h.visible) return;
 			objects[i].tick(t);
-			h.position.set(cx + d * 0.35, cy - d * halfH * 1.7, -Math.abs(d) * 1.5);
-			h.rotation.set(d * 0.5, -d * 1.4 + Math.sin(t * 0.35 + i) * 0.25, 0);
+			h.position.set(cx - d * 0.35, cy + d * halfH * 1.7, -Math.abs(d) * 1.5);
+			h.rotation.set(-d * 0.5, d * 1.4 + Math.sin(t * 0.35 + i) * 0.25, 0);
 			h.scale.setScalar(size * (0.55 + 0.45 * vis));
 		});
-		stars.position.y = scroll * 0.0012;
 
 		renderer.render(scene, camera);
 		raf = requestAnimationFrame(loop);
