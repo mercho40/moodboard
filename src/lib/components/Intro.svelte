@@ -22,7 +22,8 @@
 
 	// Línea de tiempo del scroll (0 → 1): agujero negro → Tierra con "sobre mí" → Apple II.
 	const bh = $derived(1 - smooth(0.13, 0.26, p));
-	const earth = $derived(smooth(0.13, 0.26, p));
+	// Al final la Tierra se apaga y queda el cielo fijo de la página (el de las secciones).
+	const earth = $derived(smooth(0.13, 0.26, p) * (1 - smooth(0.7, 0.84, p)));
 	const t1 = $derived(1 - smooth(0.04, 0.12, p));
 	const t2 = $derived(smooth(0.25, 0.32, p) * (1 - smooth(0.56, 0.63, p)));
 	const t3 = $derived(smooth(0.86, 0.94, p));
@@ -38,7 +39,7 @@
 		const reconcile = () => {
 			// Only the layer you can see renders; the other one waits.
 			bhApi?.setPaused(!inView || p > 0.3);
-			earthApi?.setPaused(!inView || p < 0.1);
+			earthApi?.setPaused(!inView || p < 0.1 || p > 0.86);
 		};
 		let stage: Awaited<ReturnType<typeof import('#lib/three/stage.ts').createStage>> | undefined;
 
@@ -111,7 +112,7 @@
 	});
 </script>
 
-<section bind:this={section} class="relative h-[560vh] bg-void text-white" aria-label="Portada">
+<section bind:this={section} class="relative h-[560vh] text-white" aria-label="Portada">
 	<!-- Ancla del nav: el punto del scroll donde se lee "sobre mí" (p ≈ 0.44). -->
 	<div id="sobre-mi" class="absolute top-[202svh]" aria-hidden="true"></div>
 	<div class="sticky top-0 h-svh overflow-hidden">

@@ -7,7 +7,6 @@
 	let section: HTMLElement;
 	let canvas: HTMLCanvasElement;
 	let panels: HTMLElement[] = [];
-	let live = $state(false);
 
 	onMount(() => {
 		let disposed = false;
@@ -25,7 +24,8 @@
 			});
 			story?.setOffsets(d, window.scrollY);
 			const r = section.getBoundingClientRect();
-			story?.setVisible(r.bottom > 0 && r.top < vh);
+			// El cielo arranca antes que la sección: aparece mientras la Tierra se va.
+			story?.setVisible(r.bottom > 0 && r.top < vh * 3);
 		};
 		window.addEventListener('scroll', onScroll, { passive: true });
 		window.addEventListener('resize', onScroll);
@@ -40,7 +40,6 @@
 					objects: [o.g1(), o.mars(), o.printer(), o.phone(), o.medal(), o.appleII([site.email, 'github.com/mercho40', 'simon.mersich.net'])]
 				});
 				onScroll();
-				live = true;
 			} catch (err) {
 				console.warn('three.js no arrancó', err);
 			}
@@ -61,9 +60,12 @@
 	const link = 'meta mt-8 inline-block text-sky hover:underline';
 </script>
 
-<section bind:this={section} class="relative bg-black text-white">
+<!-- Un solo cielo fijo detrás de toda la página: la portada es transparente cuando la Tierra se va,
+     así no hay corte entre "Proyectos" y los proyectos. -->
+<canvas bind:this={canvas} class="pointer-events-none fixed inset-0 -z-10 size-full bg-black" aria-hidden="true"></canvas>
+
+<section bind:this={section} class="relative text-white">
 	<div class="pointer-events-none sticky top-0 -mb-[100svh] h-svh" aria-hidden="true">
-		<canvas bind:this={canvas} class="size-full transition-opacity duration-1000" style:opacity={live ? 1 : 0}></canvas>
 		<!-- En celular el texto va abajo, sobre el objeto: un degradé para que se lea. -->
 		<div class="absolute inset-x-0 bottom-0 h-[55svh] bg-gradient-to-t from-black via-black/85 to-transparent lg:hidden"></div>
 	</div>
@@ -128,7 +130,7 @@
 	</article>
 </section>
 
-<footer class="relative bg-black px-6 pb-12 text-white sm:px-12">
+<footer class="relative px-6 pb-12 text-white sm:px-12">
 	<ul class="space-y-1.5 border-t border-white/10 pt-8 font-mono text-[11px] tracking-wide text-white/40">
 		{#each credits as c (c)}
 			<li>{c}</li>

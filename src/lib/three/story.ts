@@ -17,7 +17,7 @@ export interface StoryOptions {
 
 export function createStory({ canvas, objects }: StoryOptions) {
 	const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-	renderer.setClearColor(0x000000, 0);
+	renderer.setClearColor(0x000000, 1);
 	renderer.toneMapping = THREE.ACESFilmicToneMapping;
 	renderer.outputColorSpace = THREE.SRGBColorSpace;
 
